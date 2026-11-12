@@ -1,0 +1,26 @@
+{% extends 'layout.html' %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">History and Scores</h1>
+<div class="card">
+  <div class="table-responsive">
+  <table class="table table-sm mb-0">
+    <tr><th>Booking Id</th><th>Course</th><th>Exam</th><th>Date</th><th>Time</th><th>Booked on</th><th>Status</th><th>Score</th><th>Action</th></tr>
+    {% for b in bookings %}
+    <tr><td>{{ b.id }}</td><td>{{ b.examination.course.code }}</td><td>{{ b.examination.name }}</td><td>{{ b.slot.slot_date }}</td>
+      <td>{{ b.slot.start_time.strftime('%H:%M') }}</td><td>{{ b.booking_date.strftime('%Y-%m-%d') }}</td><td>{{ b.status }}</td>
+      <td>
+        {% if b.evaluation and b.examination.result_published %}{{ '%g'|format(b.evaluation.total_marks) }} / {{ '%g'|format(b.examination.max_marks) }}
+        {% elif b.status == 'Completed' %}<span class="text-muted">Not published</span>{% endif %}
+      </td>
+      <td>
+        {% if b.evaluation and b.examination.result_published %}<a href="{{ url_for('student.result', booking_id=b.id) }}">View result</a>
+        {% elif b.status == 'Booked' and today <= b.examination.book_end %}<a class="text-danger" href="{{ url_for('student.cancel', booking_id=b.id) }}">Cancel</a>{% endif %}
+      </td></tr>
+    {% else %}
+    <tr><td colspan="9" class="text-muted">You have not booked any examination yet.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

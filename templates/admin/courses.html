@@ -1,0 +1,24 @@
+{% extends 'layout.html' %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Courses</h1>
+  <a class="btn btn-accent btn-sm" href="{{ url_for('admin.course_new') }}">+ New Course</a>
+</div>
+<div class="card">
+  <table class="table table-sm table-hover mb-0">
+    <tr><th>Id</th><th>Course code</th><th>Name</th><th>Description</th><th>Status</th><th>Action</th></tr>
+    {% for c in courses %}
+    <tr><td>{{ c.id }}</td><td>{{ c.code }}</td><td>{{ c.name }}</td><td>{{ c.description or '' }}</td><td>{{ c.status }}</td>
+      <td>
+        <a href="{{ url_for('admin.course_edit', course_id=c.id) }}">Edit</a> /
+        <form method="post" action="{{ url_for('admin.course_delete', course_id=c.id) }}" class="d-inline">
+          <button class="btn btn-link btn-sm p-0 align-baseline text-danger">Delete</button>
+        </form>
+      </td></tr>
+    {% else %}
+    <tr><td colspan="6" class="text-muted">No courses yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

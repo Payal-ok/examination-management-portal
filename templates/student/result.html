@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+{% block title %}Result{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm form-card">
+      <div class="card-body p-3">
+        <h1 class="h5">{{ booking.examination.name }}</h1>
+        <p class="text-muted small">{{ booking.examination.course.code }} | {{ booking.slot.slot_date }} | Examiner: {{ booking.slot.examiner.name }}</p>
+        <table class="table table-sm">
+          <tr><th>Criteria</th><th>Weightage</th><th class="text-end">Marks</th></tr>
+          {% for s in scores %}
+          <tr><td>{{ s.rubric.criterion }}</td><td>{{ '%g'|format(s.rubric.weightage) }}%</td><td class="text-end">{{ '%g'|format(s.marks) }} / {{ '%g'|format(s.rubric.max_marks) }}</td></tr>
+          {% endfor %}
+          <tr><th colspan="2">Total</th><th class="text-end">{{ '%g'|format(evaluation.total_marks) }} / {{ '%g'|format(booking.examination.max_marks) }}</th></tr>
+        </table>
+        <p><strong>Remarks:</strong> {{ evaluation.remarks or 'No remarks' }}</p>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('student.history') }}">Back to history</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'layout.html' %}
+{% block title %}View examiner{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-3">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm form-card">
+      <div class="card-body p-3">
+        <h1 class="h5 mb-3">View examiner</h1>
+        <p class="mb-1"><strong>Name:</strong> {{ examiner.name }}</p>
+        <p class="mb-1"><strong>Contact details:</strong> {{ examiner.email }} {{ examiner.phone or '' }}</p>
+        <p class="mb-3"><strong>Department:</strong> {{ examiner.department or '' }}</p>
+        <form method="post">
+          <span class="small d-block mb-1">Status (now: {{ examiner.status }})</span>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="status" id="s1" value="active" {{ 'checked' if examiner.status != 'inactive' }}>
+            <label class="form-check-label small" for="s1">Approve</label>
+          </div>
+          <div class="form-check form-check-inline mb-3">
+            <input class="form-check-input" type="radio" name="status" id="s2" value="inactive" {{ 'checked' if examiner.status == 'inactive' }}>
+            <label class="form-check-label small" for="s2">Reject</label>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-accent">Update</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('admin.examiners') }}">Close</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

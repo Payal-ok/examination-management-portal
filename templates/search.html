@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Search results for "{{ q }}"</h1>
+{% if not q %}
+  <p class="text-muted">Type something in the search box at the top.</p>
+{% endif %}
+
+{% if results.exams is defined %}
+<div class="card mb-3"><div class="card-header">Examinations ({{ results.exams|length }})</div>
+  <table class="table table-sm mb-0">
+    <tr><th>Id</th><th>Course</th><th>Name</th><th>Type</th><th>Status</th><th></th></tr>
+    {% for e in results.exams %}
+    <tr><td>{{ e.id }}</td><td>{{ e.course.code }}</td><td>{{ e.name }}</td><td>{{ e.exam_type }}</td><td>{{ e.status }}</td>
+      <td>
+        {% if current_user.role == 'admin' %}<a href="{{ url_for('admin.exam_edit', exam_id=e.id) }}">Open</a>
+        {% elif current_user.role == 'student' %}<a href="{{ url_for('student.exam_detail', exam_id=e.id) }}">View</a>
+        {% else %}<a href="{{ url_for('examiner.availability', exam_id=e.id) }}">Open</a>{% endif %}
+      </td></tr>
+    {% endfor %}
+  </table></div>
+{% endif %}
+
+{% if results.students is defined %}
+<div class="card mb-3"><div class="card-header">Students ({{ results.students|length }})</div>
+  <table class="table table-sm mb-0">
+    <tr><th>Id</th><th>Name</th><th>Email</th><th>Phone</th></tr>
+    {% for s in results.students %}<tr><td>{{ s.id }}</td><td>{{ s.name }}</td><td>{{ s.email }}</td><td>{{ s.phone or '' }}</td></tr>{% endfor %}
+  </table></div>
+{% endif %}
+
+{% if results.examiners is defined %}
+<div class="card mb-3"><div class="card-header">Examiners ({{ results.examiners|length }})</div>
+  <table class="table table-sm mb-0">
+    <tr><th>Id</th><th>Name</th><th>Department</th><th>Status</th><th></th></tr>
+    {% for x in results.examiners %}<tr><td>{{ x.id }}</td><td>{{ x.name }}</td><td>{{ x.department or '' }}</td><td>{{ x.status }}</td>
+      <td><a href="{{ url_for('admin.examiner_view', user_id=x.id) }}">View</a></td></tr>{% endfor %}
+  </table></div>
+{% endif %}
+
+{% if results.bookings is defined %}
+<div class="card mb-3"><div class="card-header">Bookings ({{ results.bookings|length }})</div>
+  <table class="table table-sm mb-0">
+    <tr><th>Id</th><th>Student</th><th>Exam</th><th>Slot date</th><th>Status</th></tr>
+    {% for b in results.bookings %}<tr><td>{{ b.id }}</td><td>{{ b.student.name }}</td><td>{{ b.examination.name }}</td><td>{{ b.slot.slot_date }}</td><td>{{ b.status }}</td></tr>{% endfor %}
+  </table></div>
+{% endif %}
+{% endblock %}

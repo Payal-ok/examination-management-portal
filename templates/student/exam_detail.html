@@ -1,0 +1,47 @@
+{% extends 'layout.html' %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-1">{{ exam.name }}</h1>
+<p class="text-muted">{{ exam.course.code }} - {{ exam.course.name }} | {{ exam.exam_type }} | {{ exam.duration }} min | {{ '%g'|format(exam.max_marks) }} marks | Status: {{ exam.status }}</p>
+<p class="small">Booking window: {{ exam.book_start }} to {{ exam.book_end }}</p>
+
+{% if mine %}
+  <div class="alert alert-primary">You already have a booking for this examination.</div>
+{% elif not bookable %}
+  <div class="alert alert-secondary">Booking is not open for this examination right now.</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">Slots</div>
+      <table class="table table-sm mb-0">
+        <tr><th>Date</th><th>Start</th><th>End</th><th>Examiner</th><th>Available</th><th></th></tr>
+        {% for s in slots %}
+        <tr><td>{{ s.slot_date }}</td><td>{{ s.start_time.strftime('%H:%M') }}</td><td>{{ s.end_time.strftime('%H:%M') }}</td><td>{{ s.examiner.name }}</td>
+          <td>{{ s.available }} / {{ s.capacity }}</td>
+          <td>
+            {% if mine and mine.slot_id == s.id %}<span class="badge text-bg-success">Your slot</span>
+            {% elif s.status == 'Full' %}<span class="badge text-bg-warning">Full</span>
+            {% elif bookable and not mine and s.status == 'Available' and s.slot_date >= today %}
+              <a class="btn btn-sm btn-accent" href="{{ url_for('student.book', slot_id=s.id) }}">Book</a>
+            {% endif %}
+          </td></tr>
+        {% else %}
+        <tr><td colspan="6" class="text-muted">No slots yet.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">How you are marked</div>
+      <ul class="list-group list-group-flush">
+        {% for r in rubrics %}<li class="list-group-item d-flex justify-content-between">{{ r.criterion }}<span class="text-muted">{{ '%g'|format(r.weightage) }}%</span></li>
+        {% else %}<li class="list-group-item text-muted">The rubric is not published yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+<a class="btn btn-outline-secondary btn-sm mt-3" href="{{ url_for('student.exams') }}">Back</a>
+{% endblock %}

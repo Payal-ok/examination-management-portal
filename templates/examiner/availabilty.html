@@ -1,0 +1,47 @@
+{% extends 'layout.html' %}
+{% block title %}Examiner Availability{% endblock %}
+{% block content %}
+<h1 class="h4 mb-1">Examiner Availability</h1>
+<p class="text-muted">Exam {{ exam.id }}: {{ exam.name }} ({{ exam.duration }} min per student)</p>
+
+<div class="card mb-3">
+  <div class="card-header">Select your available slots</div>
+  <table class="table table-sm mb-0">
+    <tr><th>Id</th><th>Exam date</th><th>St. Time</th><th>End Time</th><th>Booked</th><th>Status</th><th>Action</th></tr>
+    {% for s in slots %}
+    <tr><td>{{ s.id }}</td><td>{{ s.slot_date }}</td><td>{{ s.start_time.strftime('%H:%M') }}</td><td>{{ s.end_time.strftime('%H:%M') }}</td>
+      <td>{{ live_count(s) }} / {{ s.capacity }}</td><td>{{ s.status }}</td>
+      <td>
+        {% if editable and live_count(s) == 0 %}
+        <a href="{{ url_for('examiner.slot_edit', slot_id=s.id) }}">Edit</a> /
+        <form method="post" action="{{ url_for('examiner.slot_delete', slot_id=s.id) }}" class="d-inline">
+          <button class="btn btn-link btn-sm p-0 align-baseline text-danger">Remove</button>
+        </form>
+        {% endif %}
+      </td></tr>
+    {% else %}
+    <tr><td colspan="7" class="text-muted">You have not added any slot for this exam.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card form-card">
+  <div class="card-body p-3">
+    {% if open_now %}
+    <h2 class="h6">Add a slot</h2>
+    <form method="post" class="row g-2">
+      <div class="col-md-3"><label class="form-label small mb-1">Date</label><input type="date" name="slot_date" class="form-control form-control-sm" required></div>
+      <div class="col-6 col-md-2"><label class="form-label small mb-1">Start time</label><input type="time" name="start_time" class="form-control form-control-sm" required></div>
+      <div class="col-6 col-md-2"><label class="form-label small mb-1">End time</label><input type="time" name="end_time" class="form-control form-control-sm" required></div>
+      <div class="col-md-2"><label class="form-label small mb-1">Max capacity</label><input type="number" min="1" name="capacity" class="form-control form-control-sm" required></div>
+      <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-accent btn-sm me-2">Update</button>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('examiner.dashboard') }}">Cancel</a>
+      </div>
+    </form>
+    {% else %}
+    <p class="mb-0 text-muted">Slot creation is not open for this examination ({{ exam.slot_create_start }} to {{ exam.slot_create_end }}, status must be "Slot Creation").</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

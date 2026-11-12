@@ -1,0 +1,45 @@
+{% extends 'layout.html' %}
+{% block title %}Registered Students{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Registered Students</h1>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <select name="exam_id" class="form-select form-select-sm">
+      <option value="">All examinations</option>
+      {% for e in exams %}<option value="{{ e.id }}" {{ 'selected' if exam_id == e.id|string }}>{{ e.id }} - {{ e.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4"><input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search by student id or name"></div>
+  <div class="col-auto"><button class="btn btn-accent btn-sm">Search</button></div>
+</form>
+
+<div class="card mb-3">
+  <div class="card-header">Students ({{ students|length }})</div>
+  <table class="table table-sm mb-0">
+    <tr><th>Id</th><th>Name</th><th>Email</th><th>Phone</th><th>Department</th></tr>
+    {% for s in students %}
+    <tr><td>{{ s.id }}</td><td>{{ s.name }}</td><td>{{ s.email }}</td><td>{{ s.phone or '' }}</td><td>{{ s.department or '' }}</td></tr>
+    {% else %}
+    <tr><td colspan="5" class="text-muted">No students found.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <div class="card-header">Bookings ({{ bookings|length }})</div>
+  <div class="table-responsive">
+  <table class="table table-sm mb-0">
+    <tr><th>Id</th><th>Student</th><th>Course</th><th>Exam</th><th>Slot booking date</th><th>Slot</th><th>Status</th><th>Action</th></tr>
+    {% for b in bookings %}
+    <tr><td>{{ b.id }}</td><td>{{ b.student.id }} - {{ b.student.name }}</td><td>{{ b.examination.course.code }}</td><td>{{ b.examination.name }}</td>
+      <td>{{ b.booking_date.strftime('%Y-%m-%d') }}</td>
+      <td>{{ b.slot.slot_date }} {{ b.slot.start_time.strftime('%H:%M') }}</td><td>{{ b.status }}</td>
+      <td>{% if b.status == 'Booked' %}<a href="{{ url_for('admin.reschedule', booking_id=b.id) }}">Reschedule</a>{% endif %}</td></tr>
+    {% else %}
+    <tr><td colspan="8" class="text-muted">No bookings found.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}
