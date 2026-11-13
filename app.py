@@ -12,10 +12,12 @@ from student_routes import bp as student_bp
 
 
 app = Flask(__name__)
+app.config.from_object('config')
 app.register_blueprint(routes_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(examiner_bp)
 app.register_blueprint(student_bp)
+db.init_app(app)
 
 with app.app_context():
     db.create_all()

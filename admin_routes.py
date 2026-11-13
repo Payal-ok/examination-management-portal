@@ -1,34 +1,37 @@
-from flask import Blueprint, render_template,request ,redirect ,url_for,flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash
 from sqlalchemy import or_
-from database import (db,User,Course,Examination,Rubric,Slot,Booking,Evaluation,
-live_count,refresh_slot,check_slot,parse_date)
+from database import (db, User, Course, Examination, Rubric, Slot, Booking, Evaluation,
+                      live_count, refresh_slot, check_slot, parse_date)
 from routes import login_required
-
 
 bp = Blueprint('admin', __name__, url_prefix='/admin')
 
 EXAM_TYPES = ['Viva', 'Practical', 'Project Demo', 'Assessment']
-EXAM_STATUSES = ['Draft', 'Slot Creation', 'Booking Open', 'Closed', 'Completed']
+EXAM_STATUSES = ['Draft', 'Slot Creation', 'Booking Open', 'Closed']
 DATE_FIELDS = ['slot_create_start', 'slot_create_end', 'book_start', 'book_end']
 
-#======dashboard===========
+
+# ======================================================== dashboard
 @bp.route('/')
 @login_required('admin')
 def dashboard():
-    counts={'courses':Course.query.count(),
-            'exams':Examination.query.count(),
-            'examiners':User.query.filter_by(role='examiner').count(),
-            'students':User.query.filter_by(role='student').count(),
-            'bookings':Booking.query.count(),}
-    pending=User.query.filter_by(role='examiner',status='pending').all()
-    return render_template('admin/dashboard.html',counts=counts,pending=pending)
-#========courses=========
+    counts = {'courses': Course.query.count(), 'exams': Examination.query.count(),
+              'examiners': User.query.filter_by(role='examiner').count(),
+              'students': User.query.filter_by(role='student').count(),
+              'bookings': Booking.query.count()}
+    pending = User.query.filter_by(role='examiner', status='pending').all()
+    return render_template('admin/dashboard.html', counts=counts, pending=pending)
+
+
+# ======================================================== courses
 @bp.route('/courses')
 @login_required('admin')
 def courses():
-    return render_template('admin/courses.html',courses=Course.query.order_by(Course.code).all())
+    return render_template('admin/courses.html', courses=Course.query.order_by(Course.code).all())
+
 
 def course_form(course):
+    """one function for both 'new course' and 'edit course'"""
     if course:
         values = {'code': course.code, 'name': course.name, 'description': course.description or ''}
         active = course.status == 'Active'
@@ -42,59 +45,54 @@ def course_form(course):
         name = request.form['name'].strip()
         same_code = Course.query.filter_by(code=code).first()
 
-    if not code or len(name)<3:
-        flash('Enter a course code and a name of at least 3 characters','danger')
-    elif same_code and (course is None or same_code.id!=course.id):
-        flash('A course with this code already exists','danger')
-    else:
-        if course is None:
-           course=Course()
-        course.code=code
-        course.name=name
-
-        course.description=request.form.get('description','').strip()
-        course.status='Active' if active else 'Inactive'
-        db.session.add(course)
-        db.session.commit()
-        flash('Course saved','Success')
-        return redirect(url_for('admin.courses'))
-    return render_template('admin/course_form.html',course=course,values=values,active=active)
-
+        if not code or len(name) < 3:
+            flash('Enter a course code and a name of at least 3 letters', 'danger')
+        elif same_code and (course is None or same_code.id != course.id):
+            flash('A course with this code already exists', 'danger')
+        else:
+            if course is None:
+                course = Course()
+            course.code = code
+            course.name = name
+            course.description = request.form.get('description', '').strip()
+            course.status = 'Active' if active else 'Inactive'
+            db.session.add(course)
+            db.session.commit()
+            flash('Course saved successfully', 'success')
+            return redirect(url_for('admin.courses'))
+    return render_template('admin/course_form.html', course=course, values=values, active=active)
 
 
-
-@bp.route('/courses/new',methods=['GET','POST'])
+@bp.route('/courses/new', methods=['GET', 'POST'])
 @login_required('admin')
 def course_new():
-   return course_form(None)
+    return course_form(None)
 
 
-@bp.route('/courses/<int:course_id>/edit',methods=['GET','POST'])
+@bp.route('/courses/<int:course_id>/edit', methods=['GET', 'POST'])
 @login_required('admin')
 def course_edit(course_id):
-   return course_form(db.query.get_or_404(Course,course_id))
+    return course_form(db.get_or_404(Course, course_id))
 
 
-@bp.route('/courses/<int:course_id>/delete',methods=['POST'])
+@bp.route('/courses/<int:course_id>/delete', methods=['POST'])
 @login_required('admin')
 def course_delete(course_id):
-    course=db.query.get_or_404(Course,course_id)
+    course = db.get_or_404(Course, course_id)
     if course.exams:
-      flash('This course has examinations.Set it to inactive instead of deleting it','warning')
+        flash('This course has examinations. Make it inactive instead of deleting it', 'warning')
     else:
-       db.session.delete(course)
-       db.session.commit()
-       flash('Course deleted','success')
+        db.session.delete(course)
+        db.session.commit()
+        flash('Course deleted successfully', 'success')
     return redirect(url_for('admin.courses'))
 
 
-
-#========examination================
+# ======================================================== examinations
 @bp.route('/examinations')
 @login_required('admin')
 def exams():
-   return render_template('admin/exams.html',exams=Examination.query.order_by(Examination.id.desc()).all())
-
+    return render_template('admin/exams.html', exams=Examination.query.order_by(Examination.id.desc()).all())
 
 
 def read_exam_form(f):
@@ -125,7 +123,9 @@ def read_exam_form(f):
     data.update(dates)
     return data, None
 
+
 def exam_form(exam):
+    """one function for both 'new exam' and 'edit exam'"""
     if exam:
         values = {'course_id': exam.course_id, 'name': exam.name, 'exam_type': exam.exam_type,
                   'duration': exam.duration, 'max_marks': '%g' % exam.max_marks, 'status': exam.status}
@@ -170,32 +170,33 @@ def exam_new():
 @bp.route('/examinations/<int:exam_id>/edit', methods=['GET', 'POST'])
 @login_required('admin')
 def exam_edit(exam_id):
-    return exam_form(db.query.get_or_404(Examination,exam_id))
+    return exam_form(db.get_or_404(Examination, exam_id))
 
 
 @bp.route('/examinations/<int:exam_id>/delete', methods=['POST'])
 @login_required('admin')
 def exam_delete(exam_id):
-    exam = db.query.get_or_404(Examination,exam_id)
+    exam = db.get_or_404(Examination, exam_id)
     if exam.bookings:
-        flash('This examination has bookings, so it cannot be deleted. Set its status to closed', 'warning')
+        flash('Students have booked this exam, so it cannot be deleted. Set its status to Closed', 'warning')
     else:
         Rubric.query.filter_by(examination_id=exam.id).delete()
         Slot.query.filter_by(examination_id=exam.id).delete()
         exam.examiners = []
         db.session.delete(exam)
         db.session.commit()
-        flash('Examination deleted', 'success')
+        flash('Examination deleted successfully', 'success')
     return redirect(url_for('admin.exams'))
 
 
-# ------------------------------------------------------------ rubrics
+# ======================================================== rubrics (marking criteria)
 def exam_has_marks(exam):
-    return Evaluation.query.join(Booking, Evaluation.booking_id == Booking.id).filter(
-        Booking.examination_id == exam.id).first() is not None
+    return Evaluation.query.join(Booking, Evaluation.booking_id == Booking.id) \
+        .filter(Booking.examination_id == exam.id).first() is not None
 
 
-def read_rubric_form(f,exam,rubric=None):
+def read_rubric_form(f, exam, rubric=None):
+    """Returns (data, None) or (None, 'error text')."""
     try:
         max_marks = float(f['max_marks'])
         weightage = float(f.get('weightage') or 0)
@@ -215,20 +216,19 @@ def read_rubric_form(f,exam,rubric=None):
 @bp.route('/examinations/<int:exam_id>/rubrics', methods=['GET', 'POST'])
 @login_required('admin')
 def rubrics(exam_id):
-    exam = Examination.query.get_or_404(exam_id)
-    locked=exam_has_marks(exam)
+    exam = db.get_or_404(Examination, exam_id)
+    locked = exam_has_marks(exam)
     if request.method == 'POST':
-        data,error=read_rubric_form(request.form,exam)
+        data, error = read_rubric_form(request.form, exam)
         if locked:
-            flash('Marks are already awarded for this examination, so the rubric is locked', 'warning')
+            flash('Marks are already given for this exam, so the criteria are locked', 'warning')
         elif error:
             flash(error, 'danger')
         else:
-            db.session.add(Rubric(examtion_id=exam.id,**data))
+            db.session.add(Rubric(examination_id=exam.id, **data))
             db.session.commit()
-            flash('Criteria added successfully','success')
+            flash('Criteria added successfully', 'success')
         return redirect(url_for('admin.rubrics', exam_id=exam.id))
-    
     return render_template('admin/rubrics.html', exam=exam, rubrics=exam.rubrics, locked=locked,
                            total_weight=sum(r.weightage for r in exam.rubrics))
 
@@ -236,25 +236,21 @@ def rubrics(exam_id):
 @bp.route('/rubrics/<int:rubric_id>/edit', methods=['GET', 'POST'])
 @login_required('admin')
 def rubric_edit(rubric_id):
-    rubric = db.query.get_or_404(Rubric,rubric_id)
-    
+    rubric = db.get_or_404(Rubric, rubric_id)
     if exam_has_marks(rubric.examination):
-            flash('Marks are already awarded for this examination, so the rubric is locked', 'warning')
-            return redirect(url_for('admin.rubrics', exam_id=rubric.examination_id))
-        
+        flash('Marks are already given for this exam, so the criteria are locked', 'warning')
+        return redirect(url_for('admin.rubrics', exam_id=rubric.examination_id))
     if request.method == 'POST':
-        
-            data, error = read_rubric_form(request.form,rubric.examination,rubric)
-            if error:
-                flash(error, 'danger')
-            else:
-                for key, value in data.items():
-                  setattr(rubric, key, value)
-                db.session.commit()
-                flash('Criteria updated successfully', 'success')
-                return redirect(url_for('admin.rubrics', exam_id=rubric.examination_id))
+        data, error = read_rubric_form(request.form, rubric.examination, rubric)
+        if error:
+            flash(error, 'danger')
+        else:
+            for key, value in data.items():
+                setattr(rubric, key, value)
+            db.session.commit()
+            flash('Criteria updated successfully', 'success')
+            return redirect(url_for('admin.rubrics', exam_id=rubric.examination_id))
     return render_template('admin/rubric_form.html', rubric=rubric)
-
 
 
 @bp.route('/rubrics/<int:rubric_id>/delete', methods=['POST'])
@@ -270,7 +266,7 @@ def rubric_delete(rubric_id):
     return redirect(url_for('admin.rubrics', exam_id=rubric.examination_id))
 
 
-# ------------------------------------------------------------ slots (admin can add / edit for any examiner)
+# ======================================================== slots (admin can add / edit for any examiner)
 @bp.route('/examinations/<int:exam_id>/slots')
 @login_required('admin')
 def slots(exam_id):
@@ -341,8 +337,7 @@ def slot_edit(slot_id):
 @bp.route('/examiners')
 @login_required('admin')
 def examiners():
-    return render_template('admin/examiners.html',
-                           examiners=User.query.filter_by(role='examiner').order_by(User.name).all())
+    return render_template('admin/examiners.html',examiners=User.query.filter_by(role='examiner').order_by(User.name).all())
 
 
 @bp.route('/examiners/<int:user_id>', methods=['GET', 'POST'])
