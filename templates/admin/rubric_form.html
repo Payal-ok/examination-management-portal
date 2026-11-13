@@ -1,35 +1,25 @@
 {% extends 'layout.html' %}
 {% block title %}Edit criteria{% endblock %}
 {% block content %}
-<div class="row justify-content-center mt-3">
-  <div class="col-md-6 col-lg-5">
-    <div class="card shadow-sm form-card">
-      <div class="card-body p-3">
-        <h1 class="h5 mb-3">Edit criteria</h1>
-        <form method="post">
-          <div class="mb-2">
-            <label class="form-label small mb-1">Criteria name</label>
-            <input type="text" name="criterion" value="{{ rubric.criterion }}" class="form-control form-control-sm" required>
-          </div>
-          <div class="row">
-            <div class="col-6 mb-2">
-              <label class="form-label small mb-1">Max marks</label>
-              <input type="number" min="1" step="any" name="max_marks" value="{{ rubric.max_marks }}" class="form-control form-control-sm" required>
-            </div>
-            <div class="col-6 mb-2">
-              <label class="form-label small mb-1">Weightage (%)</label>
-              <input type="number" min="0" max="100" step="any" name="weightage" value="{{ rubric.weightage }}" class="form-control form-control-sm">
-            </div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label small mb-1">Description</label>
-            <input type="text" name="description" value="{{ rubric.description or '' }}" class="form-control form-control-sm">
-          </div>
-          <button type="submit" class="btn btn-accent">Update</button>
-          <a class="btn btn-outline-secondary" href="{{ url_for('admin.rubrics', exam_id=rubric.examination_id) }}">Cancel</a>
-        </form>
+<div class="card mx-auto form-card" style="max-width: 520px;">
+  <div class="card-body">
+    <h1 class="h5">Edit criteria &ndash; {{ rubric.examination.name }}</h1>
+    <form method="post">
+      <div class="mb-2"><label class="form-label">Criteria name</label>
+        <input name="criterion" class="form-control" value="{{ rubric.criterion }}" required></div>
+      <div class="row">
+        <div class="col mb-2"><label class="form-label">Max marks</label>
+          <input type="number" step="any" min="0" name="max_marks" class="form-control" value="{{ '%g'|format(rubric.max_marks) }}" required></div>
+        <div class="col mb-2"><label class="form-label">Weightage %</label>
+          <input type="number" step="any" min="0" name="weightage" class="form-control" value="{{ '%g'|format(rubric.weightage) }}"></div>
       </div>
-    </div>
+      <div class="mb-3"><label class="form-label">Description</label>
+        <input name="description" class="form-control" value="{{ rubric.description or '' }}"></div>
+      <button class="btn btn-accent btn-sm">Update</button>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin.rubrics', exam_id=rubric.examination_id) }}">Cancel</a>
+    </form>
   </div>
 </div>
 {% endblock %}
+
+

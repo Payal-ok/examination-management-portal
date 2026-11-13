@@ -1,15 +1,9 @@
-    {% with messages = get_flashed_messages() %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-        {% for message in messages %}
-        {% if 'success' in message|lower %}
-        <div class="alert alert-success" role="alert">
-            {{message}}
-        </div>
-        {% else %}
-        <div class="alert alert-danger" role="alert">
-            {{message}}
-        </div>
-        {% endif %}
-        {% endfor %}
-    {% endif %}
-    {% endwith %}
+    <div class="container mt-3">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}

@@ -1,14 +1,26 @@
 body { background-color: #f1f5f9; }
 
-/* navbar colour */
-.site-nav { background-color: #166534; }
+/*navbar*/
+.site-nav { background-color: #9966cc; }
 
-/* main button colour */
-.btn-accent { background-color: #15803d; border-color: #15803d; color: white; }
-.btn-accent:hover { background-color: #166534; border-color: #166534; color: white; }
+/*login*/
+.btn-accent { background-color: #8db600; border-color: #8db600; color: white; }
+.btn-accent:hover { background-color: #7a9c00; border-color:#7a9c00; color: white; }
 
-/* cards with a coloured top line */
+/*register*/
+.btn-outline-accent { border-color: #8db600; color: #8db600; background-color: white; }
+.btn-outline-accent:hover { background-color: #8db600; border-color: #8db600; color: white; }
+
+
 .form-card { border-top: 4px solid #f59e0b; }
 
 a { color: #0d9488; }
 .table th { white-space: nowrap; }
+
+
+
+/*dashboard box*/
+.stat-card { display: flex; align-items: center; background: #ffbf00; color: #1f2937; border-radius: .5rem;
+             overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.stat-num { font-size: 1.7rem; font-weight: 700; min-width: 68px; text-align: center; padding: .7rem 0; }
+.stat-label { padding: 0 .9rem 0 .2rem; font-weight: 500; }

@@ -1,32 +1,21 @@
 {% extends 'layout.html' %}
-{% block title %}Profile{% endblock %}
+{% block title %}My profile{% endblock %}
 {% block content %}
-<div class="row justify-content-center mt-3">
-  <div class="col-md-5 col-lg-4">
-    <div class="card shadow-sm form-card">
-      <div class="card-body p-3">
-        <h1 class="h5 mb-3">My profile</h1>
-        <form method="post">
-          <div class="mb-2">
-            <label class="form-label small mb-1">Email</label>
-            <input class="form-control form-control-sm" value="{{ user.email }}" disabled>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small mb-1">Full name</label>
-            <input type="text" name="name" value="{{ user.name }}" class="form-control form-control-sm" required>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small mb-1">Phone no.</label>
-            <input type="text" name="phone" value="{{ user.phone or '' }}" class="form-control form-control-sm">
-          </div>
-          <div class="mb-3">
-            <label class="form-label small mb-1">Department</label>
-            <input type="text" name="department" value="{{ user.department or '' }}" class="form-control form-control-sm">
-          </div>
-          <button type="submit" class="btn btn-accent w-100">Update</button>
-        </form>
-      </div>
-    </div>
+<div class="card mx-auto form-card" style="max-width: 480px;">
+  <div class="card-body">
+    <h1 class="h5">My profile</h1>
+    <p class="text-muted small mb-3">{{ user.email }} &middot; {{ user.role|capitalize }}</p>
+    <form method="post">
+      <div class="mb-2"><label class="form-label">Full name</label>
+        <input name="name" class="form-control" value="{{ user.name }}" required></div>
+      <div class="mb-2"><label class="form-label">Phone</label>
+        <input name="phone" class="form-control" value="{{ user.phone or '' }}"></div>
+      <div class="mb-3"><label class="form-label">Department</label>
+        <input name="department" class="form-control" value="{{ user.department or '' }}"></div>
+      <button class="btn btn-accent btn-sm">Update</button>
+    </form>
   </div>
 </div>
 {% endblock %}
+
+

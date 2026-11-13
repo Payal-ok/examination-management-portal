@@ -1,21 +1,18 @@
 {% extends 'layout.html' %}
 {% block title %}Slots{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h4 mb-0">Slots: {{ exam.name }}</h1>
-  <a class="btn btn-accent btn-sm" href="{{ url_for('admin.slot_new', exam_id=exam.id) }}">+ Slots</a>
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Slots &ndash; {{ exam.name }}</h1>
+  <a class="btn btn-accent btn-sm" href="{{ url_for('admin.slot_new', exam_id=exam.id) }}">+ New slot</a>
 </div>
-<div class="card">
-  <table class="table table-sm table-hover mb-0">
-    <tr><th>Id</th><th>Date</th><th>Start</th><th>End</th><th>Examiner</th><th>Seats free</th><th>Status</th><th>Action</th></tr>
-    {% for s in slots %}
-    <tr><td>{{ s.id }}</td><td>{{ s.slot_date }}</td><td>{{ s.start_time.strftime('%H:%M') }}</td><td>{{ s.end_time.strftime('%H:%M') }}</td>
-      <td>{{ s.examiner.name }}</td><td>{{ s.available }} / {{ s.capacity }}</td><td>{{ s.status }}</td>
-      <td><a href="{{ url_for('admin.slot_edit', slot_id=s.id) }}">Edit</a></td></tr>
-    {% else %}
-    <tr><td colspan="8" class="text-muted">No slots yet.</td></tr>
-    {% endfor %}
-  </table>
-</div>
-<a class="btn btn-outline-secondary btn-sm mt-3" href="{{ url_for('admin.exams') }}">Back to examinations</a>
+<table class="table table-sm bg-white">
+  <tr><th>Id</th><th>Examiner</th><th>Date</th><th>Time</th><th>Booked / Capacity</th><th>Status</th><th>Action</th></tr>
+  {% for s in slots %}
+  <tr><td>{{ s.id }}</td><td>{{ s.examiner.name }}</td><td>{{ s.slot_date }}</td>
+    <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+    <td>{{ live_count(s) }} / {{ s.capacity }}</td><td>{{ s.status }}</td>
+    <td><a href="{{ url_for('admin.slot_edit', slot_id=s.id) }}">Edit</a></td></tr>
+  {% else %}<tr><td colspan="7" class="text-muted">No slots yet.</td></tr>{% endfor %}
+</table>
+<a href="{{ url_for('admin.exams') }}">&larr; Back to examinations</a>
 {% endblock %}

@@ -1,27 +1,19 @@
 {% extends 'layout.html' %}
+{% extends 'layout.html' %}
 {% block title %}My slots{% endblock %}
 {% block content %}
-<h1 class="h4 mb-3">My Slots</h1>
-<div class="card">
-  <div class="table-responsive">
-  <table class="table table-sm table-hover mb-0">
-    <tr><th>Id</th><th>Exam</th><th>Date</th><th>Start</th><th>End</th><th>Booked</th><th>Status</th><th>Action</th></tr>
-    {% for s in slots %}
-    <tr><td>{{ s.id }}</td><td>{{ s.examination.name }}</td><td>{{ s.slot_date }}</td><td>{{ s.start_time.strftime('%H:%M') }}</td><td>{{ s.end_time.strftime('%H:%M') }}</td>
-      <td>{{ live_count(s) }} / {{ s.capacity }}</td><td>{{ s.status }}</td>
-      <td>
-        {% if slots_editable(s.examination) and live_count(s) == 0 %}
+<h1 class="h4 mb-3">My slots</h1>
+<table class="table table-sm bg-white">
+  <tr><th>Id</th><th>Exam</th><th>Date</th><th>Time</th><th>Booked / Capacity</th><th>Status</th><th>Action</th></tr>
+  {% for s in slots %}
+  <tr><td>{{ s.id }}</td><td>{{ s.examination.name }}</td><td>{{ s.slot_date }}</td>
+    <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+    <td>{{ live_count(s) }} / {{ s.capacity }}</td><td>{{ s.status }}</td>
+    <td>{% if slot_creation_open(s.examination) and live_count(s) == 0 %}
         <a href="{{ url_for('examiner.slot_edit', slot_id=s.id) }}">Edit</a> /
         <form method="post" action="{{ url_for('examiner.slot_delete', slot_id=s.id) }}" class="d-inline">
-          <button class="btn btn-link btn-sm p-0 align-baseline text-danger">Remove</button>
-        </form>
-        {% endif %}
-      </td></tr>
-    {% else %}
-    <tr><td colspan="8" class="text-muted">You have no slots yet. Open an assigned exam and use "+ Fill availability".</td></tr>
-    {% endfor %}
-  </table>
-  </div>
-</div>
-<p class="small text-muted mt-2">Slots can be edited or removed only before booking starts and while nobody has booked them.</p>
+          <button class="btn btn-link btn-sm p-0 align-baseline text-danger">Delete</button></form>
+        {% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="text-muted">You have not created any slots. Open <b>Exams</b> and click "Fill availability".</td></tr>{% endfor %}
+</table>
 {% endblock %}

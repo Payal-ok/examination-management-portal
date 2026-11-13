@@ -1,47 +1,26 @@
 {% extends 'layout.html' %}
 {% block title %}{{ exam.name }}{% endblock %}
 {% block content %}
-<h1 class="h4 mb-1">{{ exam.name }}</h1>
-<p class="text-muted">{{ exam.course.code }} - {{ exam.course.name }} | {{ exam.exam_type }} | {{ exam.duration }} min | {{ '%g'|format(exam.max_marks) }} marks | Status: {{ exam.status }}</p>
-<p class="small">Booking window: {{ exam.book_start }} to {{ exam.book_end }}</p>
+<h1 class="h4">{{ exam.name }}</h1>
+<p class="text-muted">{{ exam.course.code }} - {{ exam.course.name }} &middot; {{ exam.exam_type }} &middot; {{ exam.duration }} minutes &middot; {{ '%g'|format(exam.max_marks) }} marks &middot; {{ exam.status }}</p>
 
-{% if mine %}
-  <div class="alert alert-primary">You already have a booking for this examination.</div>
-{% elif not bookable %}
-  <div class="alert alert-secondary">Booking is not open for this examination right now.</div>
-{% endif %}
+<h2 class="h6">How you will be marked</h2>
+<table class="table table-sm bg-white mb-4">
+  <tr><th>Criteria</th><th>Max marks</th><th>Weightage</th></tr>
+  {% for r in exam.rubrics %}<tr><td>{{ r.criterion }}</td><td>{{ '%g'|format(r.max_marks) }}</td><td>{{ '%g'|format(r.weightage) }}%</td></tr>
+  {% else %}<tr><td colspan="3" class="text-muted">Not added yet.</td></tr>{% endfor %}
+</table>
 
-<div class="row g-3">
-  <div class="col-lg-8">
-    <div class="card">
-      <div class="card-header">Slots</div>
-      <table class="table table-sm mb-0">
-        <tr><th>Date</th><th>Start</th><th>End</th><th>Examiner</th><th>Available</th><th></th></tr>
-        {% for s in slots %}
-        <tr><td>{{ s.slot_date }}</td><td>{{ s.start_time.strftime('%H:%M') }}</td><td>{{ s.end_time.strftime('%H:%M') }}</td><td>{{ s.examiner.name }}</td>
-          <td>{{ s.available }} / {{ s.capacity }}</td>
-          <td>
-            {% if mine and mine.slot_id == s.id %}<span class="badge text-bg-success">Your slot</span>
-            {% elif s.status == 'Full' %}<span class="badge text-bg-warning">Full</span>
-            {% elif bookable and not mine and s.status == 'Available' and s.slot_date >= today %}
-              <a class="btn btn-sm btn-accent" href="{{ url_for('student.book', slot_id=s.id) }}">Book</a>
-            {% endif %}
-          </td></tr>
-        {% else %}
-        <tr><td colspan="6" class="text-muted">No slots yet.</td></tr>
-        {% endfor %}
-      </table>
-    </div>
-  </div>
-  <div class="col-lg-4">
-    <div class="card">
-      <div class="card-header">How you are marked</div>
-      <ul class="list-group list-group-flush">
-        {% for r in rubrics %}<li class="list-group-item d-flex justify-content-between">{{ r.criterion }}<span class="text-muted">{{ '%g'|format(r.weightage) }}%</span></li>
-        {% else %}<li class="list-group-item text-muted">The rubric is not published yet.</li>{% endfor %}
-      </ul>
-    </div>
-  </div>
-</div>
-<a class="btn btn-outline-secondary btn-sm mt-3" href="{{ url_for('student.exams') }}">Back</a>
+<h2 class="h6">Slots</h2>
+{% if mine %}<div class="alert alert-info">You booked this exam on {{ mine.slot.slot_date }} at {{ mine.slot.start_time.strftime('%H:%M') }}.</div>{% endif %}
+<table class="table table-sm bg-white">
+  <tr><th>Date</th><th>Time</th><th>Examiner</th><th>Seats left</th><th>Status</th><th></th></tr>
+  {% for s in slots %}
+  <tr><td>{{ s.slot_date }}</td><td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+    <td>{{ s.examiner.name }}</td><td>{{ s.available }}</td><td>{{ s.status }}</td>
+    <td>{% if not mine and s.status == 'Available' and booking_open(exam) %}<a href="{{ url_for('student.book', slot_id=s.id) }}">Book</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="text-muted">No slots yet.</td></tr>{% endfor %}
+</table>
+<a href="{{ url_for('student.exams') }}">&larr; Back</a>
 {% endblock %}
+

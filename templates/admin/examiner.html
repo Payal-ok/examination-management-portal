@@ -2,16 +2,12 @@
 {% block title %}Examiners{% endblock %}
 {% block content %}
 <h1 class="h4 mb-3">Examiners</h1>
-<div class="card">
-  <table class="table table-sm table-hover mb-0">
-    <tr><th>Id</th><th>Name</th><th>Contact details</th><th>Department</th><th>Status</th><th>Action</th></tr>
-    {% for x in examiners %}
-    <tr><td>{{ x.id }}</td><td>{{ x.name }}</td><td>{{ x.email }}<br><span class="small text-muted">{{ x.phone or '' }}</span></td>
-      <td>{{ x.department or '' }}</td><td>{{ x.status }}</td>
-      <td><a href="{{ url_for('admin.examiner_view', user_id=x.id) }}">View / Approve</a></td></tr>
-    {% else %}
-    <tr><td colspan="6" class="text-muted">No examiners have registered yet.</td></tr>
-    {% endfor %}
-  </table>
-</div>
+<table class="table table-sm table-hover bg-white">
+  <tr><th>Id</th><th>Name</th><th>Contact</th><th>Department</th><th>Status</th><th>Action</th></tr>
+  {% for x in examiners %}
+  <tr><td>{{ x.id }}</td><td>{{ x.name }}</td><td>{{ x.email }}{% if x.phone %}, {{ x.phone }}{% endif %}</td>
+    <td>{{ x.department or '' }}</td><td>{{ x.status }}</td>
+    <td><a href="{{ url_for('admin.examiner_view', user_id=x.id) }}">View / Approve</a></td></tr>
+  {% else %}<tr><td colspan="6" class="text-muted">No examiners have registered.</td></tr>{% endfor %}
+</table>
 {% endblock %}

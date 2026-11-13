@@ -1,31 +1,22 @@
 {% extends 'layout.html' %}
-{% block title %}View examiner{% endblock %}
+{% block title %}Examinations{% endblock %}
 {% block content %}
-<div class="row justify-content-center mt-3">
-  <div class="col-md-6 col-lg-5">
-    <div class="card shadow-sm form-card">
-      <div class="card-body p-3">
-        <h1 class="h5 mb-3">View examiner</h1>
-        <p class="mb-1"><strong>Name:</strong> {{ examiner.name }}</p>
-        <p class="mb-1"><strong>Contact details:</strong> {{ examiner.email }} {{ examiner.phone or '' }}</p>
-        <p class="mb-3"><strong>Department:</strong> {{ examiner.department or '' }}</p>
-        <form method="post">
-          <span class="small d-block mb-1">Status (now: {{ examiner.status }})</span>
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="status" id="s1" value="active" {{ 'checked' if examiner.status != 'inactive' }}>
-            <label class="form-check-label small" for="s1">Approve</label>
-          </div>
-          <div class="form-check form-check-inline mb-3">
-            <input class="form-check-input" type="radio" name="status" id="s2" value="inactive" {{ 'checked' if examiner.status == 'inactive' }}>
-            <label class="form-check-label small" for="s2">Reject</label>
-          </div>
-          <div>
-            <button type="submit" class="btn btn-accent">Update</button>
-            <a class="btn btn-outline-secondary" href="{{ url_for('admin.examiners') }}">Close</a>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Examinations</h1>
+  <a class="btn btn-accent btn-sm" href="{{ url_for('admin.exam_new') }}">+ New exam</a>
+</div>
+<div class="table-responsive">
+<table class="table table-sm table-hover bg-white">
+  <tr><th>Id</th><th>Course</th><th>Name</th><th>Type</th><th>Duration</th><th>Max marks</th><th>Status</th><th>Action</th></tr>
+  {% for e in exams %}
+  <tr><td>{{ e.id }}</td><td>{{ e.course.code }}</td><td>{{ e.name }}</td><td>{{ e.exam_type }}</td>
+    <td>{{ e.duration }} min</td><td>{{ '%g'|format(e.max_marks) }}</td><td>{{ e.status }}</td>
+    <td><a href="{{ url_for('admin.exam_edit', exam_id=e.id) }}">Edit</a> /
+      <a href="{{ url_for('admin.rubrics', exam_id=e.id) }}">Rubrics</a> /
+      <a href="{{ url_for('admin.slots', exam_id=e.id) }}">Slots</a> /
+      <form method="post" action="{{ url_for('admin.exam_delete', exam_id=e.id) }}" class="d-inline">
+        <button class="btn btn-link btn-sm p-0 align-baseline text-danger">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="8" class="text-muted">No examinations yet.</td></tr>{% endfor %}
+</table>
 </div>
 {% endblock %}

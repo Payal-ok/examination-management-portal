@@ -1,48 +1,28 @@
 {% extends 'layout.html' %}
-{% block title %}Examiner Dashboard{% endblock %}
+{% block title %}Examiner dashboard{% endblock %}
 {% block content %}
-<h1 class="h4 mb-3">Examiner Dashboard</h1>
-
+<h1 class="h4 mb-3">Examiner dashboard</h1>
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body py-3"><div class="h3 mb-0">{{ stats.exams }}</div><div class="small text-muted">Assigned exams</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body py-3"><div class="h3 mb-0">{{ stats.slots }}</div><div class="small text-muted">Slots created</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body py-3"><div class="h3 mb-0">{{ stats.students }}</div><div class="small text-muted">Students booked</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body py-3"><div class="h3 mb-0">{{ stats.pending }}</div><div class="small text-muted">Pending evaluations</div></div></div></div>
+  {% for label, n, color in [('Assigned exams', stats.exams, '#9966cc'), ('My slots', stats.slots, '#8db600'), ('Booked students', stats.students, '#0d9488'), ('Still to mark', stats.to_mark, '#f59e0b')] %}
+  <div class="col-6 col-lg-3">
+    <div class="stat-card" style="--c: {{ color }};">
+      <div class="stat-num">{{ n }}</div>
+      <div class="stat-label">{{ label }}</div>
+    </div>
+  </div>
+  {% endfor %}
 </div>
 
-<div class="card mb-3">
-  <div class="card-header">Assigned Exams</div>
-  <div class="table-responsive">
-  <table class="table table-sm mb-0">
-    <tr><th>Id</th><th>Course</th><th>Name</th><th>Type</th><th>Duration</th><th>Max marks</th><th>Status</th><th>Action</th></tr>
-    {% for e in exams %}
-    <tr><td>{{ e.id }}</td><td>{{ e.course.code }}</td><td>{{ e.name }}</td><td>{{ e.exam_type }}</td><td>{{ e.duration }} min</td>
-      <td>{{ '%g'|format(e.max_marks) }}</td><td>{{ e.status }}</td>
-      <td><a class="btn btn-sm btn-accent" href="{{ url_for('examiner.availability', exam_id=e.id) }}">+ Fill availability</a></td></tr>
-    {% else %}
-    <tr><td colspan="8" class="text-muted">No examination is assigned to you yet.</td></tr>
-    {% endfor %}
-  </table>
-  </div>
-</div>
-
-<div class="card">
-  <div class="card-header">Booked Slots</div>
-  <div class="table-responsive">
-  <table class="table table-sm mb-0">
-    <tr><th>Booking Id</th><th>Slot Id</th><th>Student</th><th>Exam</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr>
-    {% for b in bookings %}
-    <tr><td>{{ b.id }}</td><td>{{ b.slot_id }}</td><td>{{ b.student.id }} - {{ b.student.name }}</td><td>{{ b.examination.name }}</td>
-      <td>{{ b.slot.slot_date }}</td><td>{{ b.slot.start_time.strftime('%H:%M') }}-{{ b.slot.end_time.strftime('%H:%M') }}</td><td>{{ b.status }}</td>
-      <td>
-        {% if b.slot.slot_date <= today %}
-        <a class="btn btn-sm btn-accent" href="{{ url_for('examiner.evaluate', booking_id=b.id) }}">+ Rubrics</a>
-        {% else %}<span class="small text-muted">Opens on exam day</span>{% endif %}
-      </td></tr>
-    {% else %}
-    <tr><td colspan="8" class="text-muted">No student has booked your slots yet.</td></tr>
-    {% endfor %}
-  </table>
-  </div>
-</div>
+<h2 class="h6">Booked students</h2>
+<table class="table table-sm bg-white">
+  <tr><th>Student</th><th>Exam</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr>
+  {% for b in bookings %}
+  <tr><td>{{ b.student.name }}</td><td>{{ b.examination.name }}</td><td>{{ b.slot.slot_date }}</td>
+    <td>{{ b.slot.start_time.strftime('%H:%M') }}</td><td>{{ b.status }}</td>
+    <td>{% if b.slot.slot_date <= today %}
+          <a class="btn btn-accent btn-sm py-0" href="{{ url_for('examiner.evaluate', booking_id=b.id) }}">{{ 'Edit marks' if b.evaluation else '+ Rubrics' }}</a>
+        {% else %}<span class="text-muted small">on exam day</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="text-muted">No students have booked your slots yet.</td></tr>{% endfor %}
+</table>
 {% endblock %}
+

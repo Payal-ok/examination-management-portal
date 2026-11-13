@@ -1,29 +1,27 @@
 {% extends 'layout.html' %}
-{% block title %}Admin Dashboard{% endblock %}
+{% block title %}Admin dashboard{% endblock %}
 {% block content %}
-<h1 class="h4 mb-3">Admin Dashboard</h1>
-
+<h1 class="h4 mb-3">Admin dashboard</h1>
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-2"><div class="card text-center"><div class="card-body py-3"><div class="h3 mb-0">{{ counts.courses }}</div><div class="small text-muted">Courses</div></div></div></div>
-  <div class="col-6 col-md-2"><div class="card text-center"><div class="card-body py-3"><div class="h3 mb-0">{{ counts.exams }}</div><div class="small text-muted">Examinations</div></div></div></div>
-  <div class="col-6 col-md-2"><div class="card text-center"><div class="card-body py-3"><div class="h3 mb-0">{{ counts.examiners }}</div><div class="small text-muted">Examiners</div></div></div></div>
-  <div class="col-6 col-md-2"><div class="card text-center"><div class="card-body py-3"><div class="h3 mb-0">{{ counts.students }}</div><div class="small text-muted">Students</div></div></div></div>
-  <div class="col-6 col-md-2"><div class="card text-center"><div class="card-body py-3"><div class="h3 mb-0">{{ counts.slots }}</div><div class="small text-muted">Slots</div></div></div></div>
-  <div class="col-6 col-md-2"><div class="card text-center"><div class="card-body py-3"><div class="h3 mb-0">{{ counts.bookings }}</div><div class="small text-muted">Bookings</div></div></div></div>
+  {% for label, n, color in [('Courses', counts.courses, '#9966cc'), ('Examinations', counts.exams, '#8db600'), ('Examiners', counts.examiners, '#0d9488'), ('Students', counts.students, '#f59e0b'), ('Bookings', counts.bookings, '#3b82f6')] %}
+  <div class="col-6 col-lg">
+    <div class="stat-card" style="--c: {{ color }};">
+      <div class="stat-num">{{ n }}</div>
+      <div class="stat-label">{{ label }}</div>
+    </div>
+  </div>
+  {% endfor %}
 </div>
 
-<div class="card">
-  <div class="card-header">Examiners waiting for approval ({{ pending|length }})</div>
-  {% if pending %}
-  <table class="table table-sm mb-0">
-    <tr><th>Id</th><th>Name</th><th>Contact</th><th>Department</th><th></th></tr>
-    {% for x in pending %}
-    <tr><td>{{ x.id }}</td><td>{{ x.name }}</td><td>{{ x.email }} {{ x.phone or '' }}</td><td>{{ x.department or '' }}</td>
-      <td><a class="btn btn-sm btn-accent" href="{{ url_for('admin.examiner_view', user_id=x.id) }}">View / Approve</a></td></tr>
-    {% endfor %}
-  </table>
-  {% else %}
-  <div class="card-body text-muted">No examiner is waiting for approval.</div>
-  {% endif %}
+<div class="card form-card">
+  <div class="card-body">
+    <h2 class="h6">Examiners waiting for approval</h2>
+    <table class="table table-sm mb-0">
+      {% for x in pending %}
+      <tr><td>{{ x.name }}</td><td>{{ x.email }}</td><td>{{ x.department }}</td>
+          <td><a href="{{ url_for('admin.examiner_view', user_id=x.id) }}">View / Approve</a></td></tr>
+      {% else %}<tr><td class="text-muted">No pending requests.</td></tr>{% endfor %}
+    </table>
+  </div>
 </div>
 {% endblock %}

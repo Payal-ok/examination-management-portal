@@ -1,41 +1,26 @@
 {% extends 'layout.html' %}
-{% block title %}Student Dashboard{% endblock %}
+{% block title %}Student dashboard{% endblock %}
 {% block content %}
-<h1 class="h4 mb-3">Student Dashboard</h1>
+<h1 class="h4 mb-3">Student dashboard</h1>
 
-<div class="card mb-3">
-  <div class="card-header">Available Slots</div>
-  <div class="table-responsive">
-  <table class="table table-sm mb-0">
-    <tr><th>Id</th><th>Exam</th><th>Date</th><th>St. Time</th><th>End time</th><th>Max seats</th><th>Available</th><th>Status</th><th>Action</th></tr>
-    {% for s in slots %}
-    <tr><td>{{ s.id }}</td><td>{{ s.examination.name }}</td><td>{{ s.slot_date }}</td><td>{{ s.start_time.strftime('%H:%M') }}</td><td>{{ s.end_time.strftime('%H:%M') }}</td>
-      <td>{{ s.capacity }}</td><td>{{ s.available }}</td><td>{{ s.status }}</td>
-      <td><a class="btn btn-sm btn-accent" href="{{ url_for('student.book', slot_id=s.id) }}">Book</a></td></tr>
-    {% else %}
-    <tr><td colspan="9" class="text-muted">No slots are open for booking right now.</td></tr>
-    {% endfor %}
-  </table>
-  </div>
-</div>
+<h2 class="h6">Available slots</h2>
+<table class="table table-sm bg-white mb-4">
+  <tr><th>Exam</th><th>Date</th><th>Time</th><th>Examiner</th><th>Seats left</th><th>Action</th></tr>
+  {% for s in slots %}
+  <tr><td>{{ s.examination.name }}</td><td>{{ s.slot_date }}</td>
+    <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+    <td>{{ s.examiner.name }}</td><td>{{ s.available }}</td>
+    <td><a class="btn btn-accent btn-sm py-0" href="{{ url_for('student.book', slot_id=s.id) }}">Book</a></td></tr>
+  {% else %}<tr><td colspan="6" class="text-muted">No slots are open for booking right now.</td></tr>{% endfor %}
+</table>
 
-<div class="card">
-  <div class="card-header">Upcoming Exams</div>
-  <div class="table-responsive">
-  <table class="table table-sm mb-0">
-    <tr><th>Booking Id</th><th>Course</th><th>Exam Id</th><th>Date</th><th>Time</th><th>Type</th><th>Duration</th><th>Max marks</th><th>Action</th></tr>
-    {% for b in upcoming %}
-    <tr><td>{{ b.id }}</td><td>{{ b.examination.course.code }}</td><td>{{ b.examination_id }}</td><td>{{ b.slot.slot_date }}</td>
-      <td>{{ b.slot.start_time.strftime('%H:%M') }}</td><td>{{ b.examination.exam_type }}</td><td>{{ b.examination.duration }} min</td>
-      <td>{{ '%g'|format(b.examination.max_marks) }}</td>
-      <td>
-        <a href="{{ url_for('student.exam_detail', exam_id=b.examination_id) }}">View</a>
-        {% if today <= b.examination.book_end %} / <a class="text-danger" href="{{ url_for('student.cancel', booking_id=b.id) }}">Cancel</a>{% endif %}
-      </td></tr>
-    {% else %}
-    <tr><td colspan="9" class="text-muted">You have no upcoming exams.</td></tr>
-    {% endfor %}
-  </table>
-  </div>
-</div>
+<h2 class="h6">My upcoming exams</h2>
+<table class="table table-sm bg-white">
+  <tr><th>Exam</th><th>Date</th><th>Time</th><th>Examiner</th><th>Action</th></tr>
+  {% for b in upcoming %}
+  <tr><td>{{ b.examination.name }}</td><td>{{ b.slot.slot_date }}</td><td>{{ b.slot.start_time.strftime('%H:%M') }}</td>
+    <td>{{ b.slot.examiner.name }}</td>
+    <td>{% if b.slot.slot_date > today %}<a href="{{ url_for('student.cancel', booking_id=b.id) }}">Cancel</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="text-muted">You have no upcoming exams.</td></tr>{% endfor %}
+</table>
 {% endblock %}
