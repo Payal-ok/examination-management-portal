@@ -77,7 +77,7 @@ def exams(me, eid):
 
 @bp.route('/exams/<int:eid>/status', methods=['POST'])
 @role_required('admin')
-def exam_status(me, eid):  # open / close slot creation and booking
+def exam_status(me, eid):  
     db.get_or_404(Exam, eid).status = f('status')
     db.session.commit()
     return redirect(url_for('admin.exams'))
@@ -132,7 +132,7 @@ def people_page(kind):
 @bp.route('/examiners', methods=['GET', 'POST'])
 @role_required('admin')
 def examiners(me):
-    if request.method == 'POST':  # the admin adds an examiner directly
+    if request.method == 'POST':  
         if User.query.filter_by(email=f('email')).first():
             flash('Email already registered.', 'danger')
         else:
@@ -153,6 +153,8 @@ def students(me):
 def examiner_action(me, uid, action):
     u = db.get_or_404(User, uid)
     new_status = {'APPROVE': 'approved', 'REJECT': 'rejected', 'DEACTIVATE': 'deactivated'}.get(action)
+    if action == 'REJECT' and u.status == 'approved':
+        new_status = 'pending'   
     if u.role == 'examiner' and new_status:
         u.status = new_status
         db.session.commit()

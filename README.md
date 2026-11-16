@@ -34,7 +34,7 @@ The database (instance.db.sqlite3) and the admin account are created automatical
 admin: email-admin@emp.com | pass-admin123
 
 Examiner(demo)-meera@emp.com,vikram@emp.com,suresh@emp.com,rahul@emp.com | pass123|
-`meera@emp.com`(pass123) is a pending examiner- log in as admin and approve her.
+`anita@emp.com`(pass123) is a pending examiner- log in as admin and approve her.
 
 student(demo)-riya@emp.com, arjun@emp.com, sneha@emp.com, karan@emp.com, priya@emp.com,rohan@emp.com,ananya@emp.com | student@123 |
 

@@ -19,7 +19,8 @@
     <td>{% if b.status == 'Booked' %}<form method="post" action="{{ url_for('admin.reschedule', bid=b.id) }}"
         class="d-flex gap-1"><select class="form-select form-select-sm" name="slot_id">
           {% for s in b.slot.exam.slots if s.id != b.slot_id and s.seats() > 0 and s.status != 'Cancelled' %}<option
-            value="{{ s.id }}">#{{ s.id }} {{ s.date }} {{ s.start_time.strftime('%H:%M') }}</option>{% endfor
-          %}</select><button class="btn btn-sm btn-cream">Move</button></form>{% endif %}</td>
+            value="{{ s.id }}">#{{ s.id }} {{ s.date }} {{ s.start_time.strftime('%H:%M') }}</option>{% else
+%}<option value="" disabled selected>No other slot available</option>{% endfor%}</select>
+        </select><button class="btn btn-sm btn-cream">Move</button></form>{% endif %}</td>
   </tr>{% endfor %}
 </table>{% endblock %}
