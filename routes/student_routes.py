@@ -38,7 +38,7 @@ def book(me, sid):
     else:
         db.session.add(Booking(student_id=me.id, slot_id=s.id))
         db.session.commit()
-        s.refresh()          # the slot closes when it is full
+        s.refresh()          
         db.session.commit()
         flash('Slot booked.', 'success')
     return redirect(request.referrer or url_for('student.dashboard'))

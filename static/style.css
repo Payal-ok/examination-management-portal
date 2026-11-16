@@ -7,17 +7,17 @@ body { background-color: #f1f5f9; }
 .btn-accent { background-color: #8db600; border-color: #8db600; color: white; }
 .btn-accent:hover { background-color: #7a9c00; border-color: #7a9c00; color: white; }
 
-/* outlined version (used for the Register button) */
+/* (used for the Register button) */
 .btn-outline-accent { border-color: #8db600; color: #8db600; background-color: white; }
 .btn-outline-accent:hover { background-color: #8db600; border-color: #8db600; color: white; }
 
-/* cards with a coloured top line */
+/* cards  */
 .form-card { border-top: 4px solid #f59e0b; }
 
 a { color: #0d9488; }
 .table th { white-space: nowrap; }
 
-/* dashboard number boxes: amber background, number on the left, label on the right */
+/* dashboard number boxes */
 .stat-card { display: flex; align-items: center; background: #fae765; color: #1f2937; border-radius: .5rem;
              overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
 .stat-num { font-size: 1.7rem; font-weight: 700; min-width: 68px; text-align: center; padding: .7rem 0; }

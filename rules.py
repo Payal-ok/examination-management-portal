@@ -1,16 +1,14 @@
 from datetime import date, datetime, timedelta
 from database import db, Exam, Booking, Slot
 
-# All the rules of the portal (who may do what, and when) live in this file.
-# The route files only call these functions.
+
 
 TYPES = ['Viva', 'Practical', 'Project Demo', 'Assessment']
 STATUSES = ['Draft', 'Slot Creation', 'Booking Open', 'Closed', 'Completed']
-ADMIN_STATUSES = ['Draft', 'Slot Creation', 'Completed']   # the admin chooses these; the dates do the rest
+ADMIN_STATUSES = ['Draft', 'Slot Creation', 'Completed']  
 
 
 def parse_date(text):
-    """'2026-12-31' -> date, or None when it is not a valid date"""
     try:
         return datetime.strptime((text or '').strip(), '%Y-%m-%d').date()
     except ValueError:
@@ -18,7 +16,6 @@ def parse_date(text):
 
 
 def parse_time(text):
-    """'14:30' -> time, or None"""
     try:
         return datetime.strptime((text or '').strip(), '%H:%M').time()
     except ValueError:
@@ -26,7 +23,6 @@ def parse_time(text):
 
 
 def open_for(exam, kind):
-    """is slot creation ('slot') or booking ('book') open for this exam today?"""
     today = date.today()
     if kind == 'slot':
         return exam.status == 'Slot Creation' and exam.slot_start <= today <= exam.slot_end
@@ -34,18 +30,14 @@ def open_for(exam, kind):
 
 
 def editable(slot):
-    """an examiner can edit a slot until booking starts"""
     return slot.exam.status in ('Draft', 'Slot Creation')
 
 
 def removable(slot):
-    """an examiner can remove a slot only while slot creation is open (until the deadline)"""
     return open_for(slot.exam, 'slot')
 
 
 def stage_by_date(exam):
-    """the status a published exam must have today: before the booking period -> Slot Creation,
-    during it -> Booking Open, after it -> Closed"""
     today = date.today()
     if today > exam.book_end:
         return 'Closed'
@@ -53,7 +45,6 @@ def stage_by_date(exam):
 
 
 def sync_exam_statuses():
-    """moves every published exam to the status its dates ask for (Draft and Completed are left alone)"""
     changed = False
     for exam in Exam.query.filter(~Exam.status.in_(['Draft', 'Completed'])).all():
         stage = stage_by_date(exam)
@@ -65,7 +56,6 @@ def sync_exam_statuses():
 
 
 def next_change(exam):
-    """(next status, date it happens) or None - shown to the admin"""
     if exam.status in ('Draft', 'Completed'):
         return None
     today = date.today()
@@ -77,11 +67,10 @@ def next_change(exam):
 
 
 def published(booking):
-    """a student sees the result only after the admin sets the exam to Completed"""
     return booking.status == 'Completed' and booking.slot.exam.status == 'Completed'
 
 
-# ---- each check returns an error message, or None when everything is fine
+
 def check_slot(exam, day, start, end, capacity, slot=None):
     if day is None or start is None or end is None or capacity < 1 or end <= start:
         return 'Check the date, times and capacity.'

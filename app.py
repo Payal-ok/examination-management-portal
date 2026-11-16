@@ -17,10 +17,10 @@ app.register_blueprint(student_bp)
 
 @app.before_request
 def move_exams_forward():
-    sync_exam_statuses()        # Slot Creation -> Booking Open -> Closed follows the exam dates
+    sync_exam_statuses()       
 
 
-# create the tables and the first admin (the admin is never registered from the website)
+
 with app.app_context():
     db.create_all()
     create_admin()

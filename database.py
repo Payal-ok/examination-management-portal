@@ -13,7 +13,7 @@ class User(db.Model):  # admin, examiner and student share this table
     role = db.Column(db.String(20), nullable=False)
     phone = db.Column(db.String(20))
     department = db.Column(db.String(80))
-    status = db.Column(db.String(20), default='active')  # examiner: pending/approved/rejected/deactivated
+    status = db.Column(db.String(20), default='active') 
 
 
 class Course(db.Model):
@@ -57,7 +57,7 @@ class Slot(db.Model):
     start_time = db.Column(db.Time)
     end_time = db.Column(db.Time)
     capacity = db.Column(db.Integer, default=1)
-    status = db.Column(db.String(20), default='Available')  # Available/Full/Cancelled/Completed
+    status = db.Column(db.String(20), default='Available')  
     examiner = db.relationship('User')
     bookings = db.relationship('Booking', backref='slot')
 
@@ -65,7 +65,7 @@ class Slot(db.Model):
         taken = len([b for b in self.bookings if b.status in ('Booked', 'Completed')])
         return self.capacity - taken
 
-    def refresh(self):  # closes the slot when full, reopens when a seat frees up
+    def refresh(self):  
         if self.status in ('Available', 'Full'):
             self.status = 'Full' if self.seats() <= 0 else 'Available'
 
@@ -75,7 +75,7 @@ class Booking(db.Model):
     student_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     slot_id = db.Column(db.Integer, db.ForeignKey('slot.id'), nullable=False)
     booking_date = db.Column(db.Date, default=date.today)
-    status = db.Column(db.String(20), default='Booked')  # Booked/Cancelled/Completed
+    status = db.Column(db.String(20), default='Booked') 
     remarks = db.Column(db.Text)
     total = db.Column(db.Float)
     student = db.relationship('User')
