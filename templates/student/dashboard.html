@@ -1,26 +1,22 @@
-{% extends 'layout.html' %}
-{% block title %}Student dashboard{% endblock %}
-{% block content %}
-<h1 class="h4 mb-3">Student dashboard</h1>
-
-<h2 class="h6">Available slots</h2>
-<table class="table table-sm bg-white mb-4">
-  <tr><th>Exam</th><th>Date</th><th>Time</th><th>Examiner</th><th>Seats left</th><th>Action</th></tr>
-  {% for s in slots %}
-  <tr><td>{{ s.examination.name }}</td><td>{{ s.slot_date }}</td>
-    <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
-    <td>{{ s.examiner.name }}</td><td>{{ s.available }}</td>
-    <td><a class="btn btn-accent btn-sm py-0" href="{{ url_for('student.book', slot_id=s.id) }}">Book</a></td></tr>
-  {% else %}<tr><td colspan="6" class="text-muted">No slots are open for booking right now.</td></tr>{% endfor %}
-</table>
-
-<h2 class="h6">My upcoming exams</h2>
-<table class="table table-sm bg-white">
-  <tr><th>Exam</th><th>Date</th><th>Time</th><th>Examiner</th><th>Action</th></tr>
-  {% for b in upcoming %}
-  <tr><td>{{ b.examination.name }}</td><td>{{ b.slot.slot_date }}</td><td>{{ b.slot.start_time.strftime('%H:%M') }}</td>
-    <td>{{ b.slot.examiner.name }}</td>
-    <td>{% if b.slot.slot_date > today %}<a href="{{ url_for('student.cancel', booking_id=b.id) }}">Cancel</a>{% endif %}</td></tr>
-  {% else %}<tr><td colspan="5" class="text-muted">You have no upcoming exams.</td></tr>{% endfor %}
-</table>
-{% endblock %}
+{% extends 'layout.html' %}{% from 'student/macros.html' import book_table %}{% block content %}<h3>Student dashboard  
+</h3><hr>
+<h6>Available examinations</h6>
+<ul>{% for e in exams %}<li>{{ e.name }} ({{ e.etype }}, {{ e.duration }} min), booking until {{ e.book_end }}</li>{%
+  else %}<li>None open for booking.</li>{% endfor %}</ul>
+<h6>Available slots</h6>{{ book_table(slots) }}
+<h6>Upcoming examinations</h6>
+<table class="table table-sm">{% for b in upcoming %}<tr>
+    <td>{{ b.slot.exam.name }}</td>
+    <td>{{ b.slot.date }}</td>
+    <td>{{ b.slot.start_time.strftime('%H:%M') }}</td>
+  </tr>{% else %}<tr>
+    <td>None</td>
+  </tr>{% endfor %}</table>
+<h6>Published results</h6>
+<table class="table table-sm">{% for b in results %}<tr>
+    <td>{{ b.slot.exam.name }}</td>
+    <td>{{ b.total }} / {{ b.slot.exam.max_marks }}</td>
+    <td>{{ b.remarks }}</td>
+  </tr>{% else %}<tr>
+    <td>None yet</td>
+  </tr>{% endfor %}</table>{% endblock %}

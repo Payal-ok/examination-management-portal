@@ -1,28 +1,11 @@
-{% extends 'layout.html' %}
-{% block title %}Give marks{% endblock %}
-{% block content %}
-<div class="card mx-auto form-card" style="max-width: 720px;">
-  <div class="card-body">
-    <h1 class="h5">Rubrics &ndash; {{ exam.name }}</h1>
-    <p class="text-muted small mb-3">Student: {{ booking.student.name }} &middot; {{ booking.slot.slot_date }} {{ booking.slot.start_time.strftime('%H:%M') }}
-      &middot; Exam total: {{ '%g'|format(exam.max_marks) }} marks</p>
-    {% if locked %}<div class="alert alert-warning">Results are published, so the marks are locked.</div>{% endif %}
-    <form method="post">
-      <table class="table table-sm align-middle">
-        <tr><th>Criteria</th><th>Weightage</th><th>Max marks</th><th style="width:130px">Awarded marks</th></tr>
-        {% for r in rubrics %}
-        <tr><td>{{ r.criterion }}{% if r.description %}<br><span class="small text-muted">{{ r.description }}</span>{% endif %}</td>
-          <td>{{ '%g'|format(r.weightage) }}%</td><td>{{ '%g'|format(r.max_marks) }}</td>
-          <td><input type="number" step="any" min="0" max="{{ r.max_marks }}" name="marks_{{ r.id }}"
-                     class="form-control form-control-sm" value="{{ marks.get(r.id, '') }}" {% if locked %}disabled{% endif %} required></td></tr>
-        {% endfor %}
-      </table>
-      <div class="mb-3"><label class="form-label">Remarks</label>
-        <textarea name="remarks" class="form-control" rows="2" {% if locked %}disabled{% endif %}>{{ remarks }}</textarea></div>
-      {% if not locked %}<button class="btn btn-accent btn-sm">Submit</button>{% endif %}
-      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('examiner.dashboard') }}">Cancel</a>
-    </form>
-  </div>
-</div>
-{% endblock %}
+{% extends 'layout.html' %}{% block content %}<h4>Evaluate {{ b.student.name }}: {{ b.slot.exam.name }}</h4>
+{% if not rubrics %}<p>No rubric criteria exist for this examination yet. Ask the admin to add them.</p>{% else %}
+<form method="post" class="col-md-6">{% for r in rubrics %}<div class="mb-2"><label>{{ r.criterion }} (max {{
+      r.max_marks }}, weightage {{ r.weightage }}%)</label>
+    <input class="form-control" type="number" step="any" min="0" max="{{ r.max_marks }}" name="r{{ r.id }}"
+      value="{{ done.get(r.id, '') }}" required>
+  </div>{% endfor %}
+  <textarea class="form-control mb-2" name="remarks" placeholder="Remarks">{{ b.remarks or '' }}</textarea><button
+    class="btn btn-accent">Submit</button> <a href="{{ url_for('examiner.bookings') }}">Cancel</a>
+</form>{% endif %}{% endblock %}
 

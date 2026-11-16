@@ -1,0 +1,60 @@
+{% extends 'layout.html' %}{% block content %}<h4>Search: "{{ q }}"</h4>
+<h6>Students and examiners</h6>
+<table class="table table-sm">
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Role</th>
+    <th>Email</th>
+    <th>Status</th>
+  </tr>{% for u in people %}<tr>
+    <td>{{ u.id }}</td>
+    <td>{{ u.name }}</td>
+    <td>{{ u.role }}</td>
+    <td>{{ u.email }}</td>
+    <td>{{ u.status }}</td>
+  </tr>{% endfor %}
+</table>
+<h6>Courses</h6>
+<table class="table table-sm">
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Description</th>
+    <th>Status</th>
+  </tr>{% for c in crs %}<tr>
+    <td>{{ c.id }}</td>
+    <td>{{ c.name }}</td>
+    <td>{{ c.description }}</td>
+    <td>{{ c.status }}</td>
+  </tr>{% endfor %}
+</table>
+
+<h6>Examinations</h6>
+<table class="table table-sm">
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Type</th>
+    <th>Status</th>
+  </tr>{% for e in exs %}<tr>
+    <td>{{ e.id }}</td>
+    <td>{{ e.name }}</td>
+    <td>{{ e.etype }}</td>
+    <td>{{ e.status }}</td>
+  </tr>{% endfor %}
+</table>
+<h6>Bookings</h6>
+<table class="table table-sm">
+  <tr>
+    <th>ID</th>
+    <th>Student</th>
+    <th>Exam</th>
+    <th>Status</th>
+  </tr>{% for b in bks %}<tr>
+    <td>{{ b.id }}</td>
+    <td>{{ b.student.name }}</td>
+    <td>{{ b.slot.exam.name }}</td>
+    <td>{{ b.status }}</td>
+  </tr>{% endfor %}
+</table>{% endblock %}

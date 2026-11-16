@@ -1,0 +1,25 @@
+{% extends 'layout.html' %}{% block content %}<h4>All bookings</h4>
+<table class="table table-sm">
+  <tr>
+    <th>ID</th>
+    <th>Student</th>
+    <th>Exam</th>
+    <th>Slot</th>
+    <th>Booked on</th>
+    <th>Status</th>
+    <th>Reschedule</th>
+  </tr>{% for b in items %}
+  <tr>
+    <td>{{ b.id }}</td>
+    <td>{{ b.student.name }} (#{{ b.student_id }})</td>
+    <td>{{ b.slot.exam.name }}</td>
+    <td>#{{ b.slot_id }} {{ b.slot.date }} {{ b.slot.start_time.strftime('%H:%M') }}</td>
+    <td>{{ b.booking_date }}</td>
+    <td>{{ b.status }}</td>
+    <td>{% if b.status == 'Booked' %}<form method="post" action="{{ url_for('admin.reschedule', bid=b.id) }}"
+        class="d-flex gap-1"><select class="form-select form-select-sm" name="slot_id">
+          {% for s in b.slot.exam.slots if s.id != b.slot_id and s.seats() > 0 and s.status != 'Cancelled' %}<option
+            value="{{ s.id }}">#{{ s.id }} {{ s.date }} {{ s.start_time.strftime('%H:%M') }}</option>{% endfor
+          %}</select><button class="btn btn-sm btn-cream">Move</button></form>{% endif %}</td>
+  </tr>{% endfor %}
+</table>{% endblock %}

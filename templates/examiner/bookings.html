@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}{% block content %}<h4>Students booked in my slots</h4>
+<table class="table table-sm">
+  <tr>
+    <th>Booking</th>
+    <th>Student</th>
+    <th>Exam</th>
+    <th>Slot</th>
+    <th>Status</th>
+    <th>Marks</th>
+    <th></th>
+  </tr>{% for b in items %}
+  <tr>
+    <td>{{ b.id }}</td>
+    <td>{{ b.student.name }}</td>
+    <td>{{ b.slot.exam.name }}</td>
+    <td>{{ b.slot.date }} {{ b.slot.start_time.strftime('%H:%M') }}</td>
+    <td>{{ b.status }}</td>
+    <td>{{ b.total if b.total is not none }}</td>
+    <td><a href="{{ url_for('examiner.evaluate', bid=b.id) }}">{{ 'Re-evaluate' if b.status == 'Completed' else
+        'Evaluate' }}</a></td>
+  </tr>{% endfor %}
+</table>{% endblock %}

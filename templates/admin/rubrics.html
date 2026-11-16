@@ -1,0 +1,33 @@
+{% extends 'layout.html' %}{% block content %}<h4>Rubrics: {{ e.name }} (max {{ e.max_marks }})</h4>
+<form method="post" class="row g-2 mb-3">
+  <div class="col-md-3"><input class="form-control" name="criterion" placeholder="Criterion" required></div>
+  <div class="col-md-2"><input class="form-control" type="number" step="any" min="0" name="max_marks" placeholder="Max marks" required>
+  </div>
+  <div class="col-md-2"><input class="form-control" type="number" step="any" min="0" name="weightage" placeholder="Weightage %">
+  </div>
+  <div class="col-md-3"><input class="form-control" name="description" placeholder="Description"></div>
+  <div class="col-md-2"><button class="btn btn-accent">Add</button></div>
+</form>
+<table class="table">
+  <tr>
+    <th>ID</th>
+    <th>Criterion</th>
+    <th>Max</th>
+    <th>Weightage</th>
+    <th>Description</th>
+    <th></th>
+  </tr>{% for r in e.rubrics %}
+  <tr>
+    <td>{{ r.id }}</td>
+    <td>{{ r.criterion }}</td>
+    <td>{{ r.max_marks }}</td>
+    <td>{{ r.weightage }}</td>
+    <td>{{ r.description }}</td>
+    <td>
+      <form method="post" action="{{ url_for('admin.del_rubric', rid=r.id) }}"><button
+          class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </td>
+  </tr>{% endfor %}
+</table>
+<p>Total of criteria: {{ e.rubrics | sum(attribute='max_marks') }} / {{ e.max_marks }}</p><a
+  href="{{ url_for('admin.exams') }}">Back</a>{% endblock %}

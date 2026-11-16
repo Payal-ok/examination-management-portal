@@ -1,22 +1,64 @@
-{% extends 'layout.html' %}
-{% block title %}Examinations{% endblock %}
-{% block content %}
-<div class="d-flex justify-content-between mb-3">
-  <h1 class="h4 mb-0">Examinations</h1>
-  <a class="btn btn-accent btn-sm" href="{{ url_for('admin.exam_new') }}">+ New exam</a>
-</div>
-<div class="table-responsive">
-<table class="table table-sm table-hover bg-white">
-  <tr><th>Id</th><th>Course</th><th>Name</th><th>Type</th><th>Duration</th><th>Max marks</th><th>Status</th><th>Action</th></tr>
-  {% for e in exams %}
-  <tr><td>{{ e.id }}</td><td>{{ e.course.code }}</td><td>{{ e.name }}</td><td>{{ e.exam_type }}</td>
-    <td>{{ e.duration }} min</td><td>{{ '%g'|format(e.max_marks) }}</td><td>{{ e.status }}</td>
-    <td><a href="{{ url_for('admin.exam_edit', exam_id=e.id) }}">Edit</a> /
-      <a href="{{ url_for('admin.rubrics', exam_id=e.id) }}">Rubrics</a> /
-      <a href="{{ url_for('admin.slots', exam_id=e.id) }}">Slots</a> /
-      <form method="post" action="{{ url_for('admin.exam_delete', exam_id=e.id) }}" class="d-inline">
-        <button class="btn btn-link btn-sm p-0 align-baseline text-danger">Delete</button></form></td></tr>
-  {% else %}<tr><td colspan="8" class="text-muted">No examinations yet.</td></tr>{% endfor %}
+{% extends 'layout.html' %}{% block content %}<h4>{{ 'Edit' if e else 'New' }} examination</h4>
+<form method="post" class="row g-2 mb-4">
+  <div class="col-md-3"><select class="form-select" name="course_id">{% for c in courses %}<option value="{{ c.id }}"
+        {{ 'selected' if e and e.course_id==c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><input class="form-control" name="name" placeholder="Examination name" value="{{ e.name if e }}"
+      required></div>
+  <div class="col-md-2"><select class="form-select" name="etype">{% for t in TYPES %}<option {{ 'selected' if e and
+        e.etype==t }}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" type="number" name="duration" placeholder="Minutes"
+      value="{{ e.duration if e }}" required></div>
+  <div class="col-md-2"><input class="form-control" type="number" step="any" name="max_marks" placeholder="Max marks"
+      value="{{ e.max_marks if e }}" required></div>
+  <div class="col-md-3"><label class="small">Slot creation start</label><input class="form-control" type="date"
+      name="slot_start" value="{{ e.slot_start if e }}" required></div>
+  <div class="col-md-3"><label class="small">Slot creation end</label><input class="form-control" type="date"
+      name="slot_end" value="{{ e.slot_end if e }}" required></div>
+  <div class="col-md-3"><label class="small">Booking start</label><input class="form-control" type="date"
+      name="book_start" value="{{ e.book_start if e }}" required></div>
+  <div class="col-md-3"><label class="small">Booking end</label><input class="form-control" type="date" name="book_end"
+      value="{{ e.book_end if e }}" required></div>
+  <div class="col-md-3"><select class="form-select" name="status">{% if e and e.status not in STATUSES %}<option
+        selected>{{ e.status }}</option>{% endif %}{% for s in STATUSES %}<option {{ 'selected' if e and e.status==s }}>
+        {{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-accent">Save</button></div>
+</form>
+
+<table class="table table-sm">
+  <tr>
+    <th>ID</th>
+    <th>Course</th>
+    <th>Name</th>
+    <th>Type</th>
+    <th>Min</th>
+    <th>Max</th>
+    <th>Slot creation</th>
+    <th>Booking</th>
+    <th>Status</th>
+    <th></th>
+  </tr>{% for i in items %}
+  <tr>
+    <td>{{ i.id }}</td>
+    <td>{{ i.course.name }}</td>
+    <td>{{ i.name }}</td>
+    <td>{{ i.etype }}</td>
+    <td>{{ i.duration }}</td>
+    <td>{{ i.max_marks }}</td>
+    <td>{{ i.slot_start }} to {{ i.slot_end }}</td>
+    <td>{{ i.book_start }} to {{ i.book_end }}</td>
+    <td>
+      <form method="post" action="{{ url_for('admin.exam_status', eid=i.id) }}" class="d-flex gap-1"><select
+          class="form-select form-select-sm" name="status">{% if i.status not in STATUSES %}<option selected>{{ i.status
+            }}</option>{% endif %}{% for s in STATUSES %}<option {{ 'selected' if i.status==s }}>{{ s }}</option>{%
+          endfor %}</select><button class="btn btn-sm btn-set">Set</button></form>
+    </td>
+    <td class="d-flex gap-1"><a class="btn btn-sm btn-outline-primary"
+        href="{{ url_for('admin.exams', eid=i.id) }}">Edit</a><a class="btn btn-sm btn-outline-primary"
+        href="{{ url_for('admin.rubrics', eid=i.id) }}">Rubrics</a>
+      <form method="post" action="{{ url_for('admin.del_exam', eid=i.id) }}"><button
+          class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </td>
+  </tr>{% endfor %}
 </table>
-</div>
+
 {% endblock %}

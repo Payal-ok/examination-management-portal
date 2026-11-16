@@ -1,17 +1,18 @@
-{% extends 'layout.html' %}
-{% block title %}Exams{% endblock %}
-{% block content %}
-<h1 class="h4 mb-3">Examinations</h1>
-<form method="get" class="row g-2 mb-3">
-  <div class="col-md-5"><input name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search by exam or course"></div>
-  <div class="col-auto"><button class="btn btn-accent btn-sm">Search</button></div>
+{% extends 'layout.html' %}{% from 'student/macros.html' import book_table %}{% block content %}<h4>Examinations</h4>
+<form class="row g-2 mb-3">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by name"></div>
+  <div class="col-md-3"><select class="form-select" name="etype">
+      <option value="">All types</option>{% for x in TYPES %}<option {{ 'selected' if t==x }}>{{ x }}</option>{% endfor
+      %}
+    </select></div>
+  <div class="col-md-2"><button class="btn btn-success">Filter</button></div>
 </form>
-<table class="table table-sm bg-white">
-  <tr><th>Course</th><th>Name</th><th>Type</th><th>Duration</th><th>Max marks</th><th>Booking dates</th><th>Status</th><th></th></tr>
-  {% for e in exams %}
-  <tr><td>{{ e.course.code }}</td><td>{{ e.name }}</td><td>{{ e.exam_type }}</td><td>{{ e.duration }} min</td>
-    <td>{{ '%g'|format(e.max_marks) }}</td><td>{{ e.book_start }} to {{ e.book_end }}</td><td>{{ e.status }}</td>
-    <td><a href="{{ url_for('student.exam_detail', exam_id=e.id) }}">View</a></td></tr>
-  {% else %}<tr><td colspan="8" class="text-muted">No examinations found.</td></tr>{% endfor %}
-</table>
-{% endblock %}
+{% for e in items %}<div class="card mb-3">
+  <div class="card-body">
+    <h6>{{ e.name }} <span class="badge bg-info">{{ e.status }}</span></h6>
+    <p class="small mb-2">{{ e.course.name }} | {{ e.etype }} | {{ e.duration }} min | {{ e.max_marks }} marks | Booking
+      {{ e.book_start }} to {{ e.book_end }}</p>
+    {% if open_for(e, 'book') %}{{ book_table(e.slots) }}{% else %}<span class="text-muted small">Booking is not
+      open.</span>{% endif %}
+  </div>
+</div>{% else %}<p>No examinations found.</p>{% endfor %}{% endblock %}

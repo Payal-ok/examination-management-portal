@@ -1,0 +1,21 @@
+{% macro book_table(slots) %}<table class="table table-sm">
+  <tr>
+    <th>Exam</th>
+    <th>Date</th>
+    <th>Time</th>
+    <th>Examiner</th>
+    <th>Seats</th>
+    <th></th>
+  </tr>
+  {% for s in slots %}<tr>
+    <td>{{ s.exam.name }}</td>
+    <td>{{ s.date }}</td>
+    <td>{{ s.start_time.strftime('%H:%M') }}-{{ s.end_time.strftime('%H:%M') }}</td>
+    <td>{{ s.examiner.name }}</td>
+    <td>{{ s.seats() }}/{{ s.capacity }}</td>
+    <td>{% if s.status == 'Available' %}<form method="post" action="{{ url_for('student.book', sid=s.id) }}"><button
+          class="btn btn-sm btn-success">Book</button></form>{% else %}{{ s.status }}{% endif %}</td>
+  </tr>{% else %}<tr>
+    <td colspan="6">No slots.</td>
+  </tr>{% endfor %}
+</table>{% endmacro %}

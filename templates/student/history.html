@@ -1,17 +1,24 @@
-{% extends 'layout.html' %}
-{% block title %}History{% endblock %}
-{% block content %}
-<h1 class="h4 mb-3">My history and scores</h1>
-<table class="table table-sm bg-white">
-  <tr><th>Exam</th><th>Date</th><th>Time</th><th>Examiner</th><th>Status</th><th>Score</th></tr>
-  {% for b in bookings %}
-  <tr><td>{{ b.examination.name }}</td><td>{{ b.slot.slot_date }}</td><td>{{ b.slot.start_time.strftime('%H:%M') }}</td>
-    <td>{{ b.slot.examiner.name }}</td><td>{{ b.status }}</td>
-    <td>{% if b.evaluation and b.examination.result_published %}
-          <a href="{{ url_for('student.result', booking_id=b.id) }}">{{ '%g'|format(b.evaluation.total_marks) }} / {{ '%g'|format(b.examination.max_marks) }}</a>
-        {% elif b.status == 'Completed' %}<span class="text-muted">not published</span>
-        {% else %}-{% endif %}</td></tr>
-  {% else %}<tr><td colspan="6" class="text-muted">You have no bookings yet.</td></tr>{% endfor %}
-</table>
-{% endblock %}
-
+{% extends 'layout.html' %}{% block content %}<h4>Booking history</h4>
+<table class="table table-sm">
+  <tr>
+    <th>ID</th>
+    <th>Exam</th>
+    <th>Slot</th>
+    <th>Booked on</th>
+    <th>Status</th>
+    <th>Result</th>
+    <th>Remarks</th>
+    <th></th>
+  </tr>{% for b in items %}
+  <tr>
+    <td>{{ b.id }}</td>
+    <td>{{ b.slot.exam.name }}</td>
+    <td>{{ b.slot.date }} {{ b.slot.start_time.strftime('%H:%M') }}</td>
+    <td>{{ b.booking_date }}</td>
+    <td>{{ b.status }}</td>
+    <td>{% if published(b) %}{{ b.total }} / {{ b.slot.exam.max_marks }}{% endif %}</td>
+    <td>{% if published(b) %}{{ b.remarks }}{% endif %}</td>
+    <td>{% if b.status == 'Booked' %}<form method="post" action="{{ url_for('student.cancel', bid=b.id) }}"><button
+          class="btn btn-sm btn-outline-danger">Cancel</button></form>{% endif %}</td>
+  </tr>{% endfor %}
+</table>{% endblock %}

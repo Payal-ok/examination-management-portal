@@ -1,30 +1,29 @@
-from flask import Flask 
-import config
-from database import db,User 
-
-
-
-
-from routes import bp as routes_bp
-from admin_routes import bp as admin_bp
-from examiner_routes import bp as examiner_bp
-from student_routes import bp as student_bp
-
+from flask import Flask
+from database import db, create_admin
+from rules import sync_exam_statuses
+from routes.routes import bp as routes_bp
+from routes.admin import bp as admin_bp
+from routes.examiner import bp as examiner_bp
+from routes.student import bp as student_bp
 
 app = Flask(__name__)
 app.config.from_object('config')
+db.init_app(app)
+
 app.register_blueprint(routes_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(examiner_bp)
 app.register_blueprint(student_bp)
-db.init_app(app)
 
+@app.before_request
+def move_exams_forward():
+    sync_exam_statuses()        # Slot Creation -> Booking Open -> Closed follows the exam dates
+
+
+# create the tables and the first admin (the admin is never registered from the website)
 with app.app_context():
     db.create_all()
-    if not User.query.filter_by(role='admin').first():
-        db.session.add(User(name='Admin', email='admin@example.com', password='Admin@123', role='admin'))
-        db.session.commit()
-            
-if __name__ == '__main__':
-    app.run(debug=True, port=5001)
+    create_admin()
 
+if __name__ == '__main__':
+    app.run(debug=False, port=5001)

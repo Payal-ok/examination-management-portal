@@ -1,27 +1,52 @@
-{% extends 'layout.html' %}
-{% block title %}Admin dashboard{% endblock %}
-{% block content %}
-<h1 class="h4 mb-3">Admin dashboard</h1>
-<div class="row g-3 mb-4">
-  {% for label, n, color in [('Courses', counts.courses, '#9966cc'), ('Examinations', counts.exams, '#8db600'), ('Examiners', counts.examiners, '#0d9488'), ('Students', counts.students, '#f59e0b'), ('Bookings', counts.bookings, '#3b82f6')] %}
-  <div class="col-6 col-lg">
-    <div class="stat-card" style="--c: {{ color }};">
-      <div class="stat-num">{{ n }}</div>
-      <div class="stat-label">{{ label }}</div>
+{% extends 'layout.html' %}{% block title %}Admin dashboard{% endblock %}{% block content %}
+<h4 class="mb-3">Admin dashboard</h4>
+<div class="row g-3">{% for k, v in counts.items() %}<div class="col-md-4 col-lg-2">
+    <div class="stat-card">
+      <div class="stat-num">{{ v }}</div>
+      <div class="stat-label">{{ k }}</div>
     </div>
-  </div>
-  {% endfor %}
-</div>
+  </div>{% endfor %}</div>
 
-<div class="card form-card">
-  <div class="card-body">
-    <h2 class="h6">Examiners waiting for approval</h2>
-    <table class="table table-sm mb-0">
-      {% for x in pending %}
-      <tr><td>{{ x.name }}</td><td>{{ x.email }}</td><td>{{ x.department }}</td>
-          <td><a href="{{ url_for('admin.examiner_view', user_id=x.id) }}">View / Approve</a></td></tr>
-      {% else %}<tr><td class="text-muted">No pending requests.</td></tr>{% endfor %}
-    </table>
-  </div>
-</div>
+<h5 class="mt-4">Pending examiner requests ({{ pending | length }})</h5>
+{% if pending %}
+<table class="table table-sm bg-white">
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Phone</th>
+    <th>Department</th>
+    <th></th>
+  </tr>
+  {% for u in pending %}<tr>
+    <td>{{ u.id }}</td>
+    <td>{{ u.name }}</td>
+    <td>{{ u.email }}</td>
+    <td>{{ u.phone }}</td>
+    <td>{{ u.department }}</td>
+    <td>
+      <div class="d-flex gap-1">{% for a in ['APPROVE', 'REJECT'] %}<form method="post"
+          action="{{ url_for('admin.examiner_action', uid=u.id, action=a) }}"><button class="btn btn-sm btn-{{ a }}">{{
+            a }}</button></form>{% endfor %}</div>
+    </td>
+  </tr>{% endfor %}
+</table>
+{% else %}<p class="text-muted">No pending requests.</p>{% endif %}
+
+<h5 class="mt-4">Examination status</h5>
+
+<table class="table table-sm bg-white">
+  <tr>
+    <th>Examination</th>
+    <th>Status now</th>
+    <th>Booking Schedule</th>
+  </tr>
+  {% for e, nxt in phases %}<tr>
+    <td>{{ e.name }}</td>
+    <td>{{ e.status }}</td>
+    <td>{% if nxt %}{{ nxt[0] }} on {{ nxt[1] }}{% else %}-{% endif %}</td>
+  </tr>{% else %}<tr>
+    <td colspan="3">No examinations yet.</td>
+  </tr>{% endfor %}
+</table>
 {% endblock %}

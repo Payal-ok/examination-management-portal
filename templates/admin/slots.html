@@ -1,18 +1,26 @@
-{% extends 'layout.html' %}
-{% block title %}Slots{% endblock %}
-{% block content %}
-<div class="d-flex justify-content-between mb-3">
-  <h1 class="h4 mb-0">Slots &ndash; {{ exam.name }}</h1>
-  <a class="btn btn-accent btn-sm" href="{{ url_for('admin.slot_new', exam_id=exam.id) }}">+ New slot</a>
-</div>
-<table class="table table-sm bg-white">
-  <tr><th>Id</th><th>Examiner</th><th>Date</th><th>Time</th><th>Booked / Capacity</th><th>Status</th><th>Action</th></tr>
-  {% for s in slots %}
-  <tr><td>{{ s.id }}</td><td>{{ s.examiner.name }}</td><td>{{ s.slot_date }}</td>
-    <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
-    <td>{{ live_count(s) }} / {{ s.capacity }}</td><td>{{ s.status }}</td>
-    <td><a href="{{ url_for('admin.slot_edit', slot_id=s.id) }}">Edit</a></td></tr>
-  {% else %}<tr><td colspan="7" class="text-muted">No slots yet.</td></tr>{% endfor %}
-</table>
-<a href="{{ url_for('admin.exams') }}">&larr; Back to examinations</a>
-{% endblock %}
+{% extends 'layout.html' %}{% block content %}<h4>All examination slots</h4>
+<table class="table table-sm">
+  <tr>
+    <th>ID</th>
+    <th>Exam</th>
+    <th>Date</th>
+    <th>Time</th>
+    <th>Seats</th>
+    <th>Status</th>
+    <th>Examiner</th>
+  </tr>{% for s in items %}
+  <tr>
+    <td>{{ s.id }}</td>
+    <td>{{ s.exam.name }}</td>
+    <td>{{ s.date }}</td>
+    <td>{{ s.start_time.strftime('%H:%M') }}-{{ s.end_time.strftime('%H:%M') }}</td>
+    <td>{{ s.seats() }}/{{ s.capacity }}</td>
+    <td>{{ s.status }}</td>
+    <td>
+      <form method="post" action="{{ url_for('admin.change_examiner', sid=s.id) }}" class="d-flex gap-1"><select
+          class="form-select form-select-sm" name="examiner_id">{% for x in examiners %}<option value="{{ x.id }}"
+            {{ 'selected' if x.id==s.examiner_id }}>{{ x.name }}</option>{% endfor %}</select><button
+          class="btn btn-sm btn-cream">Change</button></form>
+    </td>
+  </tr>{% endfor %}
+</table>{% endblock %}
