@@ -10,7 +10,7 @@ bp = Blueprint('routes', __name__)
 HOME = {'admin': 'admin.dashboard', 'examiner': 'examiner.dashboard', 'student': 'student.dashboard'}
 
 
-# ====== helpers used by every page =====
+# ==helper used by pages==
 def f(key):
     """one value of the submitted form, without extra spaces"""
     return request.form.get(key, '').strip()
