@@ -36,7 +36,7 @@ admin: email-admin@emp.com | pass-admin123
 Examiner(demo)-anita@emp.com,vikram@emp.com | pass123|
 `meera@emp.com`(pass123) is a pending examiner- log in as admin and approve her.
 
-student(demo)-riya@emp.com, arjun@emp.com, sneha@emp.com, karan@emp.com | pass123 |
+student(demo)-riya@emp.com, arjun@emp.com, sneha@emp.com, karan@emp.com, priya@emp.com,rohan@emp.com,ananya@emp.com | student@123 |
 
 
 `Admin` is never registered from the website
