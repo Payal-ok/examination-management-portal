@@ -1,10 +1,9 @@
 # examination-management-portal
  A flask web application that allows Admin, Examiners, and Students to interact with the system based on their roles
 
-
 Admin: configures courses,examination and rubrics
 
-Examiners:create exam slots and evaluate students
+Examiners: create exam slots and evaluate students
 
 Students: book slots and view published results.
 
@@ -33,7 +32,7 @@ The database (instance.db.sqlite3) and the admin account are created automatical
 
 admin: email-admin@emp.com | pass-admin123
 
-Examiner(demo)-meera@emp.com,vikram@emp.com,suresh@emp.com,rahul@emp.com | pass123|
+Examiner(demo)-meera@emp.com,vikram@emp.com,suresh@emp.com,rahul@emp.com |pass123|
 `anita@emp.com`(pass123) is a pending examiner- log in as admin and approve her.
 
 student(demo)-riya@emp.com, arjun@emp.com, sneha@emp.com, karan@emp.com, priya@emp.com,rohan@emp.com,ananya@emp.com | student@123 |
