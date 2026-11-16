@@ -2,9 +2,9 @@ from flask import Flask
 from database import db, create_admin
 from rules import sync_exam_statuses
 from routes.routes import bp as routes_bp
-from routes.admin import bp as admin_bp
-from routes.examiner import bp as examiner_bp
-from routes.student import bp as student_bp
+from routes.admin_routes import bp as admin_bp
+from routes.examiner_routes import bp as examiner_bp
+from routes.student_routes import bp as student_bp
 
 app = Flask(__name__)
 app.config.from_object('config')
