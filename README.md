@@ -19,7 +19,7 @@ Students: book slots and view published results.
    - venv/Scripts/activate
 
 3. install the libraries
-pip install -r requirements.txt
+pip install -r requirement.txt
 
 4. start the app
 python app.py
